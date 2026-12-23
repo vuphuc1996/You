@@ -2751,6 +2751,7 @@
         setVal(["ngay", "inpNgay"], p.ngay);
         setVal(["thang", "inpThang"], p.thang);
         setVal(["nam", "inpNam"], p.nam);
+        if (activeModal === "profiles") closeModal();
         setVal(["gio", "inpGio"], p.gio);
         setVal(["gioiTinh", "gioitinh", "inpGioiTinh"], p.gioitinh);
         const submit = document.querySelector('button[type="submit"], #btnPhanTich, .btn-primary');
@@ -3036,5 +3037,41 @@
     });
   });
 
-  window.YouV2 = { renderAllV2, renderTuVi, renderNgayTot, runPhoiHop };
+  // ---- ĐIỀU KHIỂN MODAL ĐỘC LẬP TỪ CỤM NÚT LƠ LỬNG ----
+  let activeModal = null;
+  function closeModal() {
+    document.querySelectorAll(".v2-modal-backdrop.show").forEach(el => el.classList.remove("show"));
+    document.querySelectorAll(".v2-fab-btn.is-open").forEach(el => el.classList.remove("is-open"));
+    document.body.style.overflow = "";
+    activeModal = null;
+  }
+  function openModal(key) {
+    const target = document.getElementById("v2Modal-" + key);
+    if (!target) return;
+    if (activeModal === key) { closeModal(); return; }
+    closeModal();
+    target.classList.add("show");
+    const fab = document.querySelector('.v2-fab-btn[data-v2-open="' + key + '"]');
+    if (fab) fab.classList.add("is-open");
+    document.body.style.overflow = "hidden";
+    activeModal = key;
+    if (key === "profiles") renderProfilesBar();
+    else if (key === "tuvi") renderTuVi();
+    else if (key === "ngaytot") renderNgayTot();
+    else if (key === "phoihop") { renderPhoiHopProfiles(); }
+  }
+  document.querySelectorAll("[data-v2-open]").forEach(btn => {
+    btn.addEventListener("click", () => openModal(btn.getAttribute("data-v2-open")));
+  });
+  document.querySelectorAll("[data-v2-close]").forEach(btn => {
+    btn.addEventListener("click", closeModal);
+  });
+  document.querySelectorAll(".v2-modal-backdrop").forEach(bd => {
+    bd.addEventListener("click", e => { if (e.target === bd) closeModal(); });
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && activeModal) closeModal();
+  });
+
+  window.YouV2 = { openModal, closeModal, renderAllV2, renderTuVi, renderNgayTot, runPhoiHop };
 })();

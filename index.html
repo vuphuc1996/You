@@ -26,13 +26,6 @@
 
 <body>
 
-  <div id="v2ProfilesBar" class="profiles-bar"></div>
-  <nav class="v2-nav-bar" aria-label="Tính năng mở rộng">
-    <a class="v2-nav-pill" href="#sec-tuvi" onclick="window.YouV2&&window.YouV2.renderTuVi()">☯ Lá số Tử Vi 12 cung</a>
-    <a class="v2-nav-pill" href="#sec-ngaytot" onclick="window.YouV2&&window.YouV2.renderNgayTot()">🗓️ Ngày &amp; Giờ tốt</a>
-    <a class="v2-nav-pill" href="#sec-phoihop">🤝 Hiểu nhau hơn &amp; Phối hợp</a>
-  </nav>
-
   <div id="loadingOverlay" role="status" aria-live="polite"><div class="spinner"></div><div>Đang lập lá số…</div></div>
   <div id="errorBox" class="error-box" role="alert" style="display:none"></div>
   <header class="app-header no-print">
@@ -510,40 +503,104 @@
     </div>
   </footer>
 
-  <section id="sec-tuvi" class="v2-section">
-    <h2>☯ Lá số Tử Vi 12 cung (Nam phái Việt Nam)</h2>
-    <p class="v2-sub">Lưới 4×4 truyền thống với 14 chính tinh, nhóm phụ tinh nòng cốt, Tứ Hóa, Tuần/Triệt, Đại Vận, Tiểu Hạn &amp; Lưu Niên. Nhấn vào từng cung để xem Tam Hợp, Xung Chiếu và giải nghĩa.</p>
-    <div id="tuviContainer"><p class="v2-sub">Nhập ngày giờ sinh và bấm Phân tích ở trên để lập lá số.</p></div>
-  </section>
 
-  <section id="sec-ngaytot" class="v2-section">
-    <h2>🗓️ Lọc Ngày &amp; Giờ tốt theo Nhật Chủ / Dụng Thần</h2>
-    <p class="v2-sub">Gợi ý các ngày và khung giờ có Thiên Can / Địa Chi hỗ trợ Dụng thần của bạn trong 7–30 ngày tới.</p>
-    <div id="ngayTotContainer"><p class="v2-sub">Đang chờ dữ liệu Dụng thần...</p></div>
-  </section>
+  <!-- V2 FLOATING DOCK & MODALS -->
+  <div class="v2-fab-dock" aria-label="Công cụ mở rộng">
+    <button type="button" class="v2-fab-btn" data-v2-open="profiles" aria-label="Hồ sơ đã lưu">
+      <span class="v2-fab-ico" aria-hidden="true">🗂️</span>
+      <span class="v2-fab-short">Hồ sơ</span>
+      <span class="v2-fab-tip">Hồ sơ đã lưu</span>
+    </button>
+    <button type="button" class="v2-fab-btn" data-v2-open="tuvi" aria-label="Lá số Tử Vi 12 cung">
+      <span class="v2-fab-ico" aria-hidden="true">☯</span>
+      <span class="v2-fab-short">Tử Vi</span>
+      <span class="v2-fab-tip">Lá số Tử Vi 12 cung</span>
+    </button>
+    <button type="button" class="v2-fab-btn" data-v2-open="ngaytot" aria-label="Ngày và Giờ tốt">
+      <span class="v2-fab-ico" aria-hidden="true">🗓️</span>
+      <span class="v2-fab-short">Ngày tốt</span>
+      <span class="v2-fab-tip">Ngày &amp; Giờ tốt</span>
+    </button>
+    <button type="button" class="v2-fab-btn" data-v2-open="phoihop" aria-label="Hiểu nhau hơn và Phối hợp">
+      <span class="v2-fab-ico" aria-hidden="true">🤝</span>
+      <span class="v2-fab-short">Hiểu nhau</span>
+      <span class="v2-fab-tip">Hiểu nhau hơn &amp; Phối hợp</span>
+    </button>
+  </div>
 
-  <section id="sec-phoihop" class="v2-section">
-    <h2>🤝 Hiểu nhau hơn &amp; Phối hợp</h2>
-    <p class="v2-sub">Góc nhìn tích cực về điểm bổ trợ, khác biệt giao tiếp và cách dung hòa giữa 2 người — không chấm điểm hợp/khắc.</p>
-    <div class="phoi-form">
-      <select id="phoiProfilePick"><option value="">— Chọn từ hồ sơ đã lưu —</option></select>
-      <input type="text" id="phoiTen" placeholder="Tên người kia">
-      <input type="number" id="phoiNgay" min="1" max="31" placeholder="Ngày" style="width:74px">
-      <input type="number" id="phoiThang" min="1" max="12" placeholder="Tháng" style="width:78px">
-      <input type="number" id="phoiNam" min="1920" max="2035" placeholder="Năm" style="width:86px">
-      <select id="phoiVaiTro">
-        <option value="tinh-cam">Người yêu / Vợ chồng</option>
-        <option value="dong-nghiep">Đồng nghiệp / Đối tác</option>
-        <option value="gia-dinh">Gia đình / Bạn bè</option>
-      </select>
-      <button type="button" class="v2-btn active" id="btnRunPhoiHop">Xem gợi ý</button>
+  <!-- Modal 1: Hồ sơ đã lưu -->
+  <div id="v2Modal-profiles" class="v2-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="v2Title-profiles">
+    <div class="v2-modal">
+      <div class="v2-modal-head">
+        <h3 class="v2-modal-title" id="v2Title-profiles"><span aria-hidden="true">🗂️</span> Hồ sơ đã lưu</h3>
+        <button type="button" class="v2-modal-close" data-v2-close aria-label="Đóng">&times;</button>
+      </div>
+      <div class="v2-modal-body">
+        <p class="v2-sub">Lưu nhanh tối đa 10 hồ sơ ngay trên trình duyệt (localStorage) để mở lại 1 chạm hoặc chọn nhanh khi xem phần <b>Hiểu nhau hơn</b>.</p>
+        <div id="v2ProfilesBar" class="profiles-bar"></div>
+      </div>
+      <div class="v2-modal-note">Dữ liệu hồ sơ chỉ lưu cục bộ trên thiết bị của bạn, không gửi lên máy chủ.</div>
     </div>
-    <div id="phoiHopResult"></div>
-  </section>
+  </div>
 
-  <footer class="v2-disclaimer">
-    Nội dung mang tính tham khảo để hiểu bản thân và định hướng tích cực — không thay thế quyết định cá nhân, tư vấn y tế, tài chính hay pháp lý.
-  </footer>
+  <!-- Modal 2: Lá số Tử Vi 12 cung -->
+  <div id="v2Modal-tuvi" class="v2-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="v2Title-tuvi">
+    <div class="v2-modal v2-modal-wide">
+      <div class="v2-modal-head">
+        <h3 class="v2-modal-title" id="v2Title-tuvi"><span aria-hidden="true">☯</span> Lá số Tử Vi 12 cung (Nam phái Việt Nam)</h3>
+        <button type="button" class="v2-modal-close" data-v2-close aria-label="Đóng">&times;</button>
+      </div>
+      <div class="v2-modal-body">
+        <p class="v2-sub">Lưới 4×4 truyền thống với 14 chính tinh, phụ tinh nòng cốt, Tứ Hóa (năm sinh &amp; Lưu Niên), Tuần/Triệt, Đại Vận và Tiểu Hạn. Nhấn vào từng cung để tô sáng <b>Tam Hợp</b> và <b>Xung Chiếu</b>.</p>
+        <div id="tuviContainer"><p class="v2-sub">Hãy nhập ngày giờ sinh trên trang chính và bấm Phân tích để lập lá số.</p></div>
+      </div>
+      <div class="v2-modal-note">Tham khảo theo học thuật Nam phái Việt Nam — hướng tới tự hiểu bản thân, không thay thế quyết định cá nhân.</div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Lọc Ngày & Giờ tốt -->
+  <div id="v2Modal-ngaytot" class="v2-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="v2Title-ngaytot">
+    <div class="v2-modal">
+      <div class="v2-modal-head">
+        <h3 class="v2-modal-title" id="v2Title-ngaytot"><span aria-hidden="true">🗓️</span> Lọc Ngày &amp; Giờ tốt theo Nhật Chủ / Dụng Thần</h3>
+        <button type="button" class="v2-modal-close" data-v2-close aria-label="Đóng">&times;</button>
+      </div>
+      <div class="v2-modal-body">
+        <p class="v2-sub">Gợi ý các ngày và khung giờ có Thiên Can / Địa Chi hỗ trợ Dụng thần của bạn trong 7, 14 hoặc 30 ngày tới.</p>
+        <div id="ngayTotContainer"><p class="v2-sub">Hãy bấm Phân tích trên trang chính để lấy Dụng thần trước khi lọc ngày.</p></div>
+      </div>
+      <div class="v2-modal-note">Gợi ý chỉ mang tính tham khảo định hướng kế hoạch — không thay thế lịch trình thực tế hay tư vấn chuyên môn.</div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Hiểu nhau hơn & Phối hợp -->
+  <div id="v2Modal-phoihop" class="v2-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="v2Title-phoihop">
+    <div class="v2-modal">
+      <div class="v2-modal-head">
+        <h3 class="v2-modal-title" id="v2Title-phoihop"><span aria-hidden="true">🤝</span> Hiểu nhau hơn &amp; Phối hợp</h3>
+        <button type="button" class="v2-modal-close" data-v2-close aria-label="Đóng">&times;</button>
+      </div>
+      <div class="v2-modal-body">
+        <p class="v2-sub">Góc nhìn tích cực về điểm bổ trợ, khác biệt giao tiếp dễ gặp và gợi ý dung hòa giữa hai người — không chấm điểm % hay phán hợp/khắc.</p>
+        <div class="phoi-form">
+          <select id="phoiProfilePick"><option value="">— Chọn từ hồ sơ đã lưu —</option></select>
+          <input type="text" id="phoiTen" placeholder="Tên người kia">
+          <input type="number" id="phoiNgay" min="1" max="31" placeholder="Ngày" style="width:74px">
+          <input type="number" id="phoiThang" min="1" max="12" placeholder="Tháng" style="width:78px">
+          <input type="number" id="phoiNam" min="1920" max="2035" placeholder="Năm" style="width:86px">
+          <select id="phoiVaiTro">
+            <option value="tinh-cam">Người yêu / Vợ chồng</option>
+            <option value="dong-nghiep">Đồng nghiệp / Đối tác</option>
+            <option value="gia-dinh">Gia đình / Bạn bè</option>
+          </select>
+          <button type="button" class="v2-btn active" id="btnRunPhoiHop">Xem gợi ý</button>
+        </div>
+        <div id="phoiHopResult"></div>
+      </div>
+      <div class="v2-modal-note">Nội dung mang tính tham khảo tích cực, giúp giao tiếp cởi mở hơn — không đánh giá hay thay thế quyết định trong mối quan hệ.</div>
+    </div>
+  </div>
+  <!-- /V2 FLOATING DOCK & MODALS -->
 
 </body>
 
