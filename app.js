@@ -2782,10 +2782,10 @@
     const sel = ls.cungs[tuviState.selectedChi] || ls.cungs[0];
     const tb = ls.thienBan;
 
-    const yearSelect = '<label style="font-size:.82rem">Năm xem Lưu Niên: <input type="number" id="tuviYearInput" min="1920" max="2100" value="' + tuviState.namXem + '" style="width:82px;padding:4px 8px;border-radius:7px;border:1px solid rgba(255,255,255,0.22);background:rgba(0,0,0,0.2);color:inherit"></label>';
+    const yearSelect = '<label style="font-size:.82rem">Năm xem Lưu Niên: <input type="number" id="tuviYearInput" min="1920" max="2100" value="' + tuviState.namXem + '" class="tuvi-year-input"></label>';
     const modeBtn = '<button type="button" class="v2-btn" id="tuviToggleMode">' + (tuviState.listMode ? '▦ Dạng lưới 4×4' : '☰ Dạng danh sách') + '</button>';
 
-    let gridHtml = '<div class="tuvi-toolbar">' + yearSelect + modeBtn + '<span style="font-size:.78rem;opacity:.72">Nhấn vào cung để xem Tam Hợp (vàng), Xung Chiếu (xanh) và giải nghĩa.</span></div>';
+    let gridHtml = '<div class="tuvi-toolbar">' + yearSelect + modeBtn + '<span class="tuvi-hint">Nhấn vào cung để xem Tam Hợp (vàng), Xung Chiếu (xanh) và giải nghĩa.</span></div>';
     gridHtml += '<div class="tuvi-grid' + (tuviState.listMode ? ' list-mode' : '') + '">';
 
     const centerHtml = '<div class="tuvi-center">' +

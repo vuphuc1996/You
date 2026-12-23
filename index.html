@@ -580,17 +580,23 @@
       <div class="v2-modal-body">
         <p class="v2-sub">Góc nhìn tích cực về điểm bổ trợ, khác biệt giao tiếp dễ gặp và gợi ý dung hòa giữa hai người — không chấm điểm % hay phán hợp/khắc.</p>
         <div class="phoi-form">
-          <select id="phoiProfilePick"><option value="">— Chọn từ hồ sơ đã lưu —</option></select>
-          <input type="text" id="phoiTen" placeholder="Tên người kia">
-          <input type="number" id="phoiNgay" min="1" max="31" placeholder="Ngày" style="width:74px">
-          <input type="number" id="phoiThang" min="1" max="12" placeholder="Tháng" style="width:78px">
-          <input type="number" id="phoiNam" min="1920" max="2035" placeholder="Năm" style="width:86px">
-          <select id="phoiVaiTro">
-            <option value="tinh-cam">Người yêu / Vợ chồng</option>
-            <option value="dong-nghiep">Đồng nghiệp / Đối tác</option>
-            <option value="gia-dinh">Gia đình / Bạn bè</option>
-          </select>
-          <button type="button" class="v2-btn active" id="btnRunPhoiHop">Xem gợi ý</button>
+          <div class="phoi-row phoi-row-full">
+            <select id="phoiProfilePick"><option value="">— Chọn từ hồ sơ đã lưu —</option></select>
+          </div>
+          <div class="phoi-row phoi-row-person">
+            <input type="text" id="phoiTen" placeholder="Tên người kia">
+            <input type="number" id="phoiNgay" min="1" max="31" placeholder="Ngày">
+            <input type="number" id="phoiThang" min="1" max="12" placeholder="Tháng">
+            <input type="number" id="phoiNam" min="1920" max="2035" placeholder="Năm">
+          </div>
+          <div class="phoi-row phoi-row-action">
+            <select id="phoiVaiTro">
+              <option value="tinh-cam">Người yêu / Vợ chồng</option>
+              <option value="dong-nghiep">Đồng nghiệp / Đối tác</option>
+              <option value="gia-dinh">Gia đình / Bạn bè</option>
+            </select>
+            <button type="button" class="v2-btn active" id="btnRunPhoiHop">Xem gợi ý</button>
+          </div>
         </div>
         <div id="phoiHopResult"></div>
       </div>
