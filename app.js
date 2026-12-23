@@ -2496,7 +2496,7 @@
     f.innerHTML = '<b>Mệnh Lý Đông Tây</b> • Phiên bản ' + PHIEN_BAN + ' • ' + NGAY_CAP_NHAT + '<br>Kết quả chỉ mang tính tham khảo, không thay thế tư vấn chuyên môn. Dữ liệu bạn nhập chỉ nằm trên thiết bị của bạn.' + (REVIEW ? '<br>' + esc(REVIEW) : '');
     document.body.appendChild(f);
   }
-  function khoiTao() { dungCongTac(); dungChanTrang(); }
+  function khoiTao() { dungCongTac(); /* Bỏ footer thứ 2 dư thừa — dùng footer gốc */ }
   if (document.readyState !== 'loading') khoiTao(); else document.addEventListener('DOMContentLoaded', khoiTao);
 
   var goc = window.loadAllData;
@@ -3013,7 +3013,7 @@
     renderPhoiHopProfiles();
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
+  function bindPhoiHopUI() {
     renderAllV2();
     const pick = document.getElementById("phoiProfilePick");
     if (pick) {
@@ -3031,11 +3031,13 @@
 
     // Tự cập nhật khi người dùng bấm Phân tích ở biểu mẫu chính
     document.addEventListener("click", e => {
-      if (e.target.closest('button[type="submit"], #btnPhanTich')) {
+      if (e.target.closest('button[type="submit"], #btnPhanTich, button[onclick*="xuLyHeThong"]')) {
         setTimeout(() => renderAllV2(), 450);
       }
     });
-  });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bindPhoiHopUI);
+  else bindPhoiHopUI();
 
   // ---- ĐIỀU KHIỂN MODAL ĐỘC LẬP TỪ CỤM NÚT LƠ LỬNG ----
   let activeModal = null;
@@ -3060,14 +3062,22 @@
     else if (key === "ngaytot") renderNgayTot();
     else if (key === "phoihop") { renderPhoiHopProfiles(); }
   }
-  document.querySelectorAll("[data-v2-open]").forEach(btn => {
-    btn.addEventListener("click", () => openModal(btn.getAttribute("data-v2-open")));
-  });
-  document.querySelectorAll("[data-v2-close]").forEach(btn => {
-    btn.addEventListener("click", closeModal);
-  });
-  document.querySelectorAll(".v2-modal-backdrop").forEach(bd => {
-    bd.addEventListener("click", e => { if (e.target === bd) closeModal(); });
+  document.addEventListener("click", e => {
+    const openBtn = e.target.closest("[data-v2-open]");
+    if (openBtn) {
+      e.preventDefault();
+      openModal(openBtn.getAttribute("data-v2-open"));
+      return;
+    }
+    const closeBtn = e.target.closest("[data-v2-close]");
+    if (closeBtn) {
+      e.preventDefault();
+      closeModal();
+      return;
+    }
+    if (e.target && e.target.classList && e.target.classList.contains("v2-modal-backdrop")) {
+      closeModal();
+    }
   });
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && activeModal) closeModal();
