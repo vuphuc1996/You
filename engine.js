@@ -2285,21 +2285,6 @@ function tinhTongQuan(dataInput, gioiTinh, kqDuongLichIn, batTuIn) {
   };
 }
 
-function kiemTraThanVuong(nguHanhNhatChu, thangDuong) {
-  // Quy ước mùa sinh tương đối theo tháng Dương lịch:
-  // Thang 2,3,4: Mùa Xuân (Mộc vượng)  | Thang 5,6,7: Mùa Hạ (Hỏa vượng)
-  // Thang 8,9,10: Mùa Thu (Kim vượng) | Thang 11,12,1: Mùa Đông (Thủy vượng)
-  
-  if (nguHanhNhatChu === "Mộc" && (thangDuong >= 2 && thangDuong <= 4)) return true;
-  if (nguHanhNhatChu === "Hỏa" && (thangDuong >= 5 && thangDuong <= 7)) return true;
-  if (nguHanhNhatChu === "Kim" && (thangDuong >= 8 && thangDuong <= 10)) return true;
-  if (nguHanhNhatChu === "Thủy" && (thangDuong === 11 || thangDuong === 12 || thangDuong === 1)) return true;
-  
-  // Hành Thổ vượng vào các tháng cuối mùa (tháng 4, 7, 10, 1) hoặc được Hỏa sinh vào mùa hạ
-  if (nguHanhNhatChu === "Thổ" && (thangDuong === 4 || thangDuong === 7 || thangDuong === 10 || thangDuong === 1 || (thangDuong >= 5 && thangDuong <= 6))) return true;
-
-  return false; // Các trường hợp còn lại là lỗi mùa sinh -> Thân Nhược
-}
 
 function kiemTraTuongTacToanDien(canNam, chiNam, canThang, chiThang, canNgay, chiNgay, canGio, chiGio) {
     let cacCan = [
@@ -2636,14 +2621,6 @@ function tinhBieuDoVaMuiTen(ngay, thang, nam, hoTen) {
 }
 
 // Hàm bổ trợ rút gọn nút số đơn lẻ
-function rutGonTungSo(n) {
-  let s = String(n); let sum = 0;
-  for(let i=0; i<s.length; i++) sum += parseInt(s[i],10);
-  while(sum > 9 && sum !== 11 && sum !== 22) {
-    let tmp = String(sum); sum = parseInt(tmp[0],10) + parseInt(tmp[1],10);
-  }
-  return sum;
-}
 function rutGonDinh(n) {
   while(n > 9) { let s = String(n); n = parseInt(s[0],10) + parseInt(s[1],10); }
   return n;
@@ -2723,31 +2700,6 @@ function tinhBatTrachChuan(namSinhAm, gioiTinh) {
 }
 
 // ================= HoangDao.gs =================
-function tinhCungHoangDaoHeTay(ngay, thang) {
-  let dDuong = parseInt(ngay, 10) || 1;
-  let mDuong = parseInt(thang, 10) || 1;
-  let tenCung = "";
-  let nguyenToTay = "";
-
-  // Ma trận tra cứu ngày sinh ra Cung Hoàng Đạo chuẩn quốc tế
-  if ((mDuong == 3 && dDuong >= 21) || (mDuong == 4 && dDuong <= 19)) { tenCung = "Bạch Dương"; nguyenToTay = "Lửa"; }
-  else if ((mDuong == 4 && dDuong >= 20) || (mDuong == 5 && dDuong <= 20)) { tenCung = "Kim Ngưu"; nguyenToTay = "Đất"; }
-  else if ((mDuong == 5 && dDuong >= 21) || (mDuong == 6 && dDuong <= 20)) { tenCung = "Song Tử"; nguyenToTay = "Khí"; }
-  else if ((mDuong == 6 && dDuong >= 21) || (mDuong == 7 && dDuong <= 22)) { tenCung = "Cự Giải"; nguyenToTay = "Nước"; }
-  else if ((mDuong == 7 && dDuong >= 23) || (mDuong == 8 && dDuong <= 22)) { tenCung = "Sư Tử"; nguyenToTay = "Lửa"; }
-  else if ((mDuong == 8 && dDuong >= 23) || (mDuong == 9 && dDuong <= 22)) { tenCung = "Xử Nữ"; nguyenToTay = "Đất"; }
-  else if ((mDuong == 9 && dDuong >= 23) || (mDuong == 10 && dDuong <= 22)) { tenCung = "Thiên Bình"; nguyenToTay = "Khí"; }
-  else if ((mDuong == 10 && dDuong >= 23) || (mDuong == 11 && dDuong <= 21)) { tenCung = "Bọ Cạp"; nguyenToTay = "Nước"; }
-  else if ((mDuong == 11 && dDuong >= 22) || (mDuong == 12 && dDuong <= 21)) { tenCung = "Nhân Mã"; nguyenToTay = "Lửa"; }
-  else if ((mDuong == 12 && dDuong >= 22) || (mDuong == 1 && dDuong <= 19)) { tenCung = "Ma Kết"; nguyenToTay = "Đất"; }
-  else if ((mDuong == 1 && dDuong >= 20) || (mDuong == 2 && dDuong <= 18)) { tenCung = "Bảo Bình"; nguyenToTay = "Khí"; }
-  else { tenCung = "Song Ngư"; nguyenToTay = "Nước"; }
-
-  return {
-    tenCung: tenCung,
-    nguyenTo: nguyenToTay
-  };
-}
 
 // Cung Mặt Trăng: kinh độ Mặt Trăng (trung bình + các số hạng nhiễu loạn chính, sai số ~0.3°)
 // gioSinh: giờ thập phân theo giờ ĐỒNG HỒ địa phương (vd 10.5); gmt: múi giờ (VN = 7)

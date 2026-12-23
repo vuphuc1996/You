@@ -1,5 +1,5 @@
 // Service worker v16 — bản rút gọn sạch (app.css + engine.js + tuvi.js + app.js)
-const PHIEN_BAN = 'menh-ly-v20';
+const PHIEN_BAN = 'menh-ly-v26';
 const LOI = [
   './', 'index.html', 'app.css', 'engine.js', 'tuvi.js', 'app.js',
   'manifest.webmanifest', 'favicon.ico', 'favicon.svg',

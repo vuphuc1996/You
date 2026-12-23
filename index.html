@@ -34,17 +34,17 @@
   </header>
   <div class="container">
     <div class="card">
-      <h2>Hệ Thống Phân Tích Bát Tự & Thiên Văn Học Toàn Cầu</h2>
+      <h2>Hệ Thống Phân Tích Bát Tự & Chiêm Tinh Đông – Tây</h2>
 
       <h3>1. THÔNG TIN SINH THẦN & HỌ TÊN</h3>
       <div class="grid-input">
         <div class="form-group" style="margin-bottom: 15px;">
           <label>Họ và tên đầy đủ (Không dấu hoặc có dấu tự động lọc)</label>
-          <input type="text" id="hoten" placeholder="Ví dụ: NGUYEN VAN A">
+          <input type="text" id="hoten" placeholder="Ví dụ: NGUYEN VAN A" aria-label="Họ và tên đầy đủ">
         </div>
         <div class="form-group" style="margin-bottom: 15px;">
           <label>Vị trí sinh (Mỗi khu vực sẽ có kết quả khác nhau)</label>
-          <input type="text" id="vitri" list="ds-vitri" placeholder="Nhập tỉnh thành hoặc quốc gia... Ví dụ: Hồ Chí Minh">
+          <input type="text" id="vitri" list="ds-vitri" placeholder="Nhập tỉnh thành hoặc quốc gia... Ví dụ: Hồ Chí Minh" aria-label="Nơi sinh (tỉnh, thành phố Việt Nam)">
           <datalist id="ds-vitri">
             <!-- MIỀN BẮC (Xếp từ Đông sang Tây) -->
             <option value="Quảng Ninh, Việt Nam">
@@ -121,27 +121,27 @@
       <div class="grid-input">
         <div class="form-group">
           <label>Ngày sinh (Dương)</label>
-          <input type="number" id="ngay" min="1" max="31" placeholder="Ngày" oninput="if(this.value !== '') { let v = parseInt(this.value); if(v < 1) this.value = 1; if(v > 31) this.value = 31;}">
+          <input type="number" id="ngay" min="1" max="31" placeholder="Ngày" aria-label="Ngày sinh dương lịch" oninput="if(this.value !== '') { let v = parseInt(this.value); if(v < 1) this.value = 1; if(v > 31) this.value = 31;}">
         </div>
         <div class="form-group">
           <label>Tháng sinh (Dương)</label>
-          <input type="number" id="thang" min="1" max="12" placeholder="Tháng" oninput="if(this.value !== '') { let v = parseInt(this.value); if(v < 1) this.value = 1; if(v > 12) this.value = 12;}">
+          <input type="number" id="thang" min="1" max="12" placeholder="Tháng" aria-label="Tháng sinh dương lịch" oninput="if(this.value !== '') { let v = parseInt(this.value); if(v < 1) this.value = 1; if(v > 12) this.value = 12;}">
         </div>
         <div class="form-group">
           <label>Năm sinh (Dương)</label>
-          <input type="number" id="nam" min="1900" max="2100" placeholder="Năm" oninput="if(this.value !== '') { let v = parseInt(this.value); if(this.value.length >= 4 && v < 1900) this.value = 1900; if(v > 2100) this.value = 2100;}">
+          <input type="number" id="nam" min="1900" max="2100" placeholder="Năm" aria-label="Năm sinh dương lịch" oninput="if(this.value !== '') { let v = parseInt(this.value); if(this.value.length >= 4 && v < 1900) this.value = 1900; if(v > 2100) this.value = 2100;}">
         </div>
         <div class="form-group">
           <label>Giờ sinh</label>
-          <input type="number" id="gio" min="0" max="23" placeholder="Giờ" oninput="if(this.value !== '') { let v = parseInt(this.value); if(v > 23) this.value = 23;}">
+          <input type="number" id="gio" min="0" max="23" placeholder="Giờ" aria-label="Giờ sinh" oninput="if(this.value !== '') { let v = parseInt(this.value); if(v > 23) this.value = 23;}">
         </div>
         <div class="form-group">
           <label>Phút sinh</label>
-          <input type="number" id="phut" min="0" max="59" placeholder="Phút" oninput="if(this.value !== '') { let v = parseInt(this.value); if(v > 59) this.value = 59;}">
+          <input type="number" id="phut" min="0" max="59" placeholder="Phút" aria-label="Phút sinh" oninput="if(this.value !== '') { let v = parseInt(this.value); if(v > 59) this.value = 59;}">
         </div>
         <div class="form-group">
           <label>Giới tính</label>
-          <select id="gioitinh">
+          <select id="gioitinh" aria-label="Giới tính">
             <option value="Nam" selected>Nam</option>
             <option value="Nữ">Nữ</option>
           </select>
@@ -159,7 +159,7 @@
     <div id="resultSection" class="result-section">
       <div style="background: #e0f2fe; border: 1px solid #bae6fd; border-left: 5px solid #0284c7; padding: 18px; border-radius: 8px; margin-bottom: 25px; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
         <h4 style="margin: 0 0 10px 0; color: #0369a1; font-size: 15px;">⏳ 3 Hệ Tọa Độ Không - Thời Gian Ứng Dụng</h4>
-        <p style="font-size: 13.5px; color: #0f172a; margin: 0 0 12px 0;">Dữ liệu của bạn được luân chuyển qua 3 hệ tọa độ để đảm bảo độ chính xác tuyệt đối theo từng bộ môn học thuật:</p>
+        <p style="font-size: 13.5px; color: #0f172a; margin: 0 0 12px 0;">Dữ liệu của bạn được luân chuyển qua 3 hệ tọa độ để đảm bảo độ nhất quán theo từng bộ môn học thuật:</p>
         <ul style="font-size: 13.5px; color: #334155; margin: 0; padding-left: 20px; line-height: 1.7;">
           <li><b>🌍 Hệ Dương Lịch (Lịch Mặt Trời):</b> Phân hệ Thần Số Học (Numerology) & Cung Hoàng Đạo phương Tây (Sun Sign).</li>
           <li><b>☀️ Hệ Lịch Tiết Khí (True Solar / Lịch Trời thiên văn):</b> Phân hệ Tứ Trụ (Bát Tự Mệnh Lý).</li>
@@ -421,7 +421,7 @@
           <h3 style="margin: 0; border: none; padding: 0; color: #1d4ed8;">🔮 VẬN HẠN LƯU NIÊN (THEO NĂM)</h3>
           <div style="display: flex; align-items: center; gap: 8px; background: #eff6ff; padding: 6px 12px; border-radius: 6px; border: 1px solid #bfdbfe;">
             <label style="font-size: 13px; font-weight: bold; color: #1e40af;">Chọn năm xem:</label>
-            <select id="selectNamXemHan" style="width: 100px; padding: 6px; border-color: #93c5fd; font-weight: bold; color: #1e3a8a;" onchange="xuLyHeThong(true)"></select>
+            <select id="selectNamXemHan" style="width: 100px; padding: 6px; border-color: #93c5fd; font-weight: bold; color: #1e3a8a;" onchange="xuLyHeThong(true)" aria-label="Chọn năm xem vận hạn"></select>
           </div>
         </div>
 
@@ -581,16 +581,16 @@
         <p class="v2-sub">Góc nhìn tích cực về điểm bổ trợ, khác biệt giao tiếp dễ gặp và gợi ý dung hòa giữa hai người — không chấm điểm % hay phán hợp/khắc.</p>
         <div class="phoi-form">
           <div class="phoi-row phoi-row-full">
-            <select id="phoiProfilePick"><option value="">— Chọn từ hồ sơ đã lưu —</option></select>
+            <select id="phoiProfilePick" aria-label="Chọn người thứ hai từ hồ sơ đã lưu"><option value="">— Chọn từ hồ sơ đã lưu —</option></select>
           </div>
           <div class="phoi-row phoi-row-person">
-            <input type="text" id="phoiTen" placeholder="Tên người kia">
-            <input type="number" id="phoiNgay" min="1" max="31" placeholder="Ngày">
-            <input type="number" id="phoiThang" min="1" max="12" placeholder="Tháng">
-            <input type="number" id="phoiNam" min="1920" max="2035" placeholder="Năm">
+            <input type="text" id="phoiTen" placeholder="Tên người kia" aria-label="Tên người thứ hai">
+            <input type="number" id="phoiNgay" min="1" max="31" placeholder="Ngày" aria-label="Ngày sinh người thứ hai">
+            <input type="number" id="phoiThang" min="1" max="12" placeholder="Tháng" aria-label="Tháng sinh người thứ hai">
+            <input type="number" id="phoiNam" min="1920" max="2035" placeholder="Năm" aria-label="Năm sinh người thứ hai">
           </div>
           <div class="phoi-row phoi-row-action">
-            <select id="phoiVaiTro">
+            <select id="phoiVaiTro" aria-label="Mối quan hệ giữa hai người">
               <option value="tinh-cam">Người yêu / Vợ chồng</option>
               <option value="dong-nghiep">Đồng nghiệp / Đối tác</option>
               <option value="gia-dinh">Gia đình / Bạn bè</option>

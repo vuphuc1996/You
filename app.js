@@ -1,3 +1,21 @@
+/* ===== Dùng chung ===== */
+var SAU_KHI_TAI = [];
+/* Đăng ký việc chạy sau khi dựng xong kết quả (theo đúng thứ tự đăng ký) */
+function sauKhiTai(fn) {
+  if (!SAU_KHI_TAI.length) {
+    var goc = window.loadAllData;
+    window.loadAllData = loadAllData = function (data) {
+      goc(data);
+      SAU_KHI_TAI.forEach(function (f) { try { f(data); } catch (e) { console.error(e); } });
+    };
+  }
+  SAU_KHI_TAI.push(fn);
+}
+function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function prng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function pick(a, r) { return a[Math.floor(r() * a.length)]; }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
 /* === inline-script-1 === */
 
     // Data local app
@@ -1135,6 +1153,17 @@
         myRadarChart.destroy();
       }
 
+      if (typeof Chart === 'undefined') {
+        const cEl = document.getElementById('nguHanhChart');
+        if (cEl && cEl.parentNode && !cEl.parentNode.querySelector('.chart-offline-note')) {
+          const note = document.createElement('p');
+          note.className = 'chart-offline-note';
+          note.style.cssText = 'font-size:12.5px;color:#64748b;text-align:center;margin:8px 0 0;';
+          note.textContent = 'Không tải được thư viện biểu đồ (Chart.js) — số liệu phân tích vẫn hiển thị đầy đủ.';
+          cEl.parentNode.appendChild(note);
+        }
+        return;
+      }
       myRadarChart = new Chart(ctx, {
         type: 'radar',
         data: {
@@ -1766,16 +1795,14 @@
 
     // Sau khi vẽ kết quả: chèn khối "Điểm nhấn riêng" lên đầu tab Tổng quan
     (function () {
-      var goc = loadAllData;
-      loadAllData = function (data) {
-        goc(data);
+      sauKhiTai(function (data) {
         try {
           if (!data || data.success === false) return;
           var tab = document.getElementById('tab-tongquan'), cu = document.getElementById('diemNhanRieng');
           if (cu) cu.remove();
           if (tab) tab.insertAdjacentHTML('afterbegin', dungDiemNhanRieng(data));
         } catch (e) { console.error(e); }
-      };
+      });
     })();
     // Chuyển tab: cuộn về đầu nội dung tab mới (thanh tab dính phía trên)
     (function () {
@@ -1796,9 +1823,6 @@
    Cách tạo khác biệt: (1) dữ liệu thật của lá số (ngũ hành, bộ ba chiêm tinh, năm cá nhân…) quyết định ý chính;
    (2) một "hạt giống" băm từ TOÀN BỘ lá số chọn cách diễn đạt/biến thể → hai lá số giống 80% vẫn lệch vài câu chữ. */
 (function () {
-  function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
-  function prng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var H = ['Mộc', 'Hỏa', 'Thổ', 'Kim', 'Thủy'];
   var ICON = { 'Mộc': '🌳', 'Hỏa': '🔥', 'Thổ': '⛰️', 'Kim': '⚔️', 'Thủy': '🌊' };
   var TRAIT = {
@@ -1819,7 +1843,6 @@
     'Kim': ['Bỏ bớt một thứ không còn dùng đến', 'Đặt một giới hạn rõ ràng cho một việc đang kéo dài', 'Sắp xếp lại lịch tuần theo thứ tự ưu tiên'],
     'Thủy': ['Dành 10 phút yên tĩnh, không màn hình', 'Uống đủ nước và đi bộ chậm', 'Ghi lại ba điều khiến bạn biết ơn hôm nay']
   };
-  function pick(a, r) { return a[Math.floor(r() * a.length)]; }
 
   window.dungDiemNhanRieng = function (d) {
     var pc = d.phanTramNguHanhMang || [0, 0, 0, 0, 0], mx = 0, mn = 0, i;
@@ -1850,10 +1873,6 @@
 /* bien-dong.js — mở rộng "Điểm nhấn riêng": cùng ngày sinh nhưng khác giờ/phút vẫn ra lời đọc khác nhau.
    Mỗi ô lấy ý từ một yếu tố riêng (Chi giờ, nửa giờ, Can Nhật Chủ, Cung Mọc, Mặt Trăng, hành) rồi chọn cách nói bằng hạt giống khác nhau. */
 (function () {
-  function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
-  function prng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  function pick(a, r) { return a[Math.floor(r() * a.length)]; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   var GIO = { 'Tý': ['giờ của mầm mới và trực giác, bạn hay nghĩ sâu khi mọi người đã yên', 'giờ nước lặng mà sâu, bạn nhìn ra điều người khác bỏ sót'], 'Sửu': ['giờ bền bỉ, bạn quen âm thầm làm đến nơi đến chốn', 'giờ của trâu cày, ít nói nhưng đã nhận là làm tới cùng'], 'Dần': ['giờ bình minh, bạn dễ là người mở đầu và dẫn dắt', 'giờ hổ thức giấc, bạn có sức bật mạnh khi gặp việc mình tin'], 'Mão': ['giờ nhẹ nhàng, bạn khéo léo và giàu thẩm mỹ', 'giờ hoa nở, bạn dễ mến và biết làm dịu không khí'], 'Thìn': ['giờ nhiều biến động, bạn chứa nhiều tham vọng lớn', 'giờ rồng, bạn thích việc có quy mô và dấu ấn'], 'Tỵ': ['giờ sáng rõ, bạn nghĩ nhanh và nhìn thấu chi tiết', 'giờ rắn, bạn kín đáo, quan sát kỹ rồi mới ra tay'], 'Ngọ': ['giờ đỉnh nắng, bạn nhiệt thành và muốn được thấy kết quả', 'giờ ngựa phi, bạn thích tự do và tốc độ'], 'Mùi': ['giờ dịu, bạn chu đáo và để tâm đến người thân', 'giờ dê hiền, bạn nghĩ cho tập thể trước khi nghĩ cho mình'], 'Thân': ['giờ linh hoạt, bạn xoay xở giỏi và học rất nhanh', 'giờ khỉ lanh lợi, bạn giỏi tìm lối đi mới khi bị chặn'], 'Dậu': ['giờ tinh tế, bạn cầu toàn và có gu riêng', 'giờ gà gáy, bạn rạch ròi, thích mọi thứ đâu ra đó'], 'Tuất': ['giờ trung thành, bạn đã quý ai thì quý lâu', 'giờ chó giữ nhà, bạn đáng tin và bảo vệ người mình thương'], 'Hợi': ['giờ lắng lại, bạn giàu cảm xúc và rộng lượng', 'giờ heo no đủ, bạn hưởng thụ cuộc sống nhưng cũng hào phóng'] };
   var NUA = ['Sinh ở nửa đầu của giờ này, năng lượng còn "mới", bạn thiên về khởi xướng.', 'Rơi vào khoảng một phần tư thứ hai của giờ, bạn khởi động chậm hơn một nhịp nhưng ổn định.', 'Ở khoảng giữa-cuối giờ, bạn cân bằng tốt giữa nghĩ và làm.', 'Gần cuối giờ, bạn mang sẵn tinh thần chuyển tiếp: hay làm cầu nối giữa hai giai đoạn.'];
@@ -1897,10 +1916,6 @@
 /* === kho-mo-rong.js === */
 /* kho-mo-rong.js — kho câu chữ lớn: mỗi thẻ ghép từ nhiều mảnh (mở đầu + lõi + kết) nên số cách diễn đạt nhân lên. */
 (function () {
-  function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
-  function prng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  function pick(a, r) { return a[Math.floor(r() * a.length)]; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var H = ['Mộc', 'Hỏa', 'Thổ', 'Kim', 'Thủy'];
   var LEAD = ['Nhìn kỹ thì', 'Điều dễ thấy là', 'Có thể nói', 'Ở bạn,', 'Thông thường,', 'Nhiều khả năng', 'Nếu để ý,', 'Khá rõ là'];
 
@@ -2075,11 +2090,7 @@
     b.setAttribute('data-mo', mo ? '1' : '0'); b.textContent = mo ? 'Thu gọn tất cả' : 'Mở tất cả';
   });
   function ap() { var r = document.getElementById('resultSection'); if (!r) return; goiNhom(r); gonDoan(r); thanhCongCu(r); }
-  var goc = window.loadAllData;
-  if (typeof goc === 'function') {
-    window.loadAllData = function (data) { goc(data); try { if (data && data.success !== false) ap(); } catch (e) { console.error(e); } };
-    loadAllData = window.loadAllData;
-  }
+  sauKhiTai(function (data) { try { if (data && data.success !== false) ap(); } catch (e) { console.error(e); } });
 })();
 
 
@@ -2121,14 +2132,8 @@
     if (mq.addEventListener) mq.addEventListener('change', hen);
   }
   if (document.readyState !== 'loading') khoiTao(); else document.addEventListener('DOMContentLoaded', khoiTao);
-  var goc = window.loadAllData;
-  if (typeof goc === 'function') {
-    window.loadAllData = function (data) {
-      goc(data);
-      if (data && data.success !== false) { document.body.classList.add('has-menu'); chinhChieuCao(); viTri(); setTimeout(function () { chinhChieuCao(); viTri(); }, 300); }
-    };
-    loadAllData = window.loadAllData;
-  }
+  sauKhiTai(function (data) {
+      if (data && data.success !== false) { document.body.classList.add('has-menu'); chinhChieuCao(); viTri(); setTimeout(function () { chinhChieuCao(); viTri(); }, 300); } });
   // Đổi tab làm chiều cao trang thay đổi → tính lại vị trí
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#mainTabs')) setTimeout(hen, 60); });
 })();
@@ -2222,7 +2227,6 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') dong(); if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('tu-ngu')) { e.preventDefault(); mo(e.target); } });
   window.addEventListener('scroll', dong, { passive: true });
 
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function theDocNhanh(d) {
     return '<section class="doc-nhanh" id="docNhanh"><h3>📖 Đọc nhanh trong 30 giây</h3><div class="dnh-grid">' +
       '<div><span>1️⃣</span><b>Bạn là ai?</b><p>Tính cách chính của bạn thuộc hành <b>' + esc(d.nguHanh) + '</b>. Hãy xem đó là "màu nền" của con người bạn.</p></div>' +
@@ -2230,10 +2234,7 @@
       '<div><span>3️⃣</span><b>Năm nay thế nào?</b><p>Năm cá nhân của bạn là số <b>' + esc(d.namCaNhan) + '</b> — mỗi năm một "chủ đề". Xem tab Vận hạn để biết chi tiết.</p></div>' +
       '</div><p class="dnh-meo">💡 Chữ <span class="tu-ngu demo" tabindex="0">gạch chân vàng</span> là thuật ngữ — bấm vào để xem giải nghĩa dễ hiểu. Kết quả chỉ mang tính tham khảo.</p></section>';
   }
-  var goc = window.loadAllData;
-  if (typeof goc === 'function') {
-    window.loadAllData = function (data) {
-      goc(data);
+  sauKhiTai(function (data) {
       try {
         if (!data || data.success === false) return;
         var cu = document.getElementById('docNhanh'); if (cu) cu.remove();
@@ -2241,20 +2242,13 @@
         if (tab) { var anchor = dn || tab.querySelector('.gon-tools'); anchor ? anchor.insertAdjacentHTML(dn ? 'beforebegin' : 'afterend', theDocNhanh(data)) : tab.insertAdjacentHTML('afterbegin', theDocNhanh(data)); }
         var r = document.getElementById('resultSection'); if (r) danhDau(r);
         var demo = document.querySelector('.tu-ngu.demo'); if (demo) demo.setAttribute('data-tu', 'Nhật Chủ');
-      } catch (e) { console.error(e); }
-    };
-    loadAllData = window.loadAllData;
-  }
+      } catch (e) { console.error(e); } });
 })();
 
 
 /* === noi-dung-tab.js === */
 /* noi-dung-tab.js — thẻ "Hiểu nhanh" bằng lời đời thường cho 3 tab: Bát Tự, Thần số học, Vận hạn. Có biến thể câu chữ theo lá số. */
 (function () {
-  function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
-  function prng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  function pick(a, r) { return a[Math.floor(r() * a.length)]; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var H = ['Mộc', 'Hỏa', 'Thổ', 'Kim', 'Thủy'], ICON = { 'Mộc': '🌳', 'Hỏa': '🔥', 'Thổ': '⛰️', 'Kim': '⚔️', 'Thủy': '🌊' };
   var SO = { 1: ['Tiên phong', 'tự tin, dám bắt đầu', 'dễ cứng đầu, ngại nhờ giúp'], 2: ['Hòa giải', 'lắng nghe, tinh tế', 'dễ nhạy cảm, ngại nói "không"'], 3: ['Biểu đạt', 'vui vẻ, sáng tạo', 'dễ phân tán, ngại việc khô khan'],
     4: ['Nền tảng', 'kỷ luật, đáng tin', 'dễ cứng nhắc, làm quá sức'], 5: ['Tự do', 'linh hoạt, thích khám phá', 'dễ chán, thiếu kiên định'], 6: ['Chăm sóc', 'ấm áp, có trách nhiệm', 'dễ ôm đồm, lo cho người khác quá mức'],
@@ -2300,10 +2294,7 @@
     var seed = hash([d.batTu && d.batTu.canChiGio, d.batTu && d.batTu.canChiNgay, d.soChuDao, d.namCaNhan, d.nhatChu].join('|'));
     return { battu: theBatTu(d, prng(seed + 1)), thanso: theThanSo(d, prng(seed + 2)), luunien: theVanHan(d, prng(seed + 3)) };
   };
-  var goc = window.loadAllData;
-  if (typeof goc === 'function') {
-    window.loadAllData = function (data) {
-      goc(data);
+  sauKhiTai(function (data) {
       try {
         if (!data || data.success === false) return;
         var h = window.__xayTheTab(data), map = { 'tab-battu': h.battu, 'tab-thanso': h.thanso, 'tab-luunien': h.luunien };
@@ -2315,10 +2306,7 @@
           var el = tab.querySelector('.nd-tab'); if (!el) return; el.classList.add('rv'); setTimeout(function () { el.classList.add('hien'); }, 40);
           if (window.__danhDauTuNgu) window.__danhDauTuNgu(el);
         });
-      } catch (e) { console.error(e); }
-    };
-    loadAllData = window.loadAllData;
-  }
+      } catch (e) { console.error(e); } });
 })();
 
 
@@ -2342,11 +2330,7 @@
     });
     document.querySelectorAll('.dn-chip b').forEach(demSo);
   }
-  var goc = window.loadAllData;
-  if (typeof goc === 'function') {
-    window.loadAllData = function (data) { goc(data); try { if (data && data.success !== false) setTimeout(ap, 30); } catch (e) { console.error(e); } };
-    loadAllData = window.loadAllData;
-  }
+  sauKhiTai(function (data) { try { if (data && data.success !== false) setTimeout(ap, 30); } catch (e) { console.error(e); } });
 })();
 
 
@@ -2354,15 +2338,14 @@
 /* tro-ly.js — Nút trợ lý nổi, kéo thả mọi nơi. Bấm → danh sách gợi ý tra cứu thêm; chọn một mục → mở Google AI Mode với lời nhắc điền sẵn. */
 (function () {
   var KHO = 'menhly.troly.vitri', btn = null, panel = null, drag = null, moved = false, lastData = null;
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function luu(v) { try { localStorage.setItem(KHO, JSON.stringify(v)); } catch (e) {} }
   function doc() { try { return JSON.parse(localStorage.getItem(KHO) || 'null'); } catch (e) { return null; } }
 
   // Lời nhắc chỉ chứa đặc điểm lá số, KHÔNG chứa họ tên hay ngày-giờ sinh cụ thể
   function xayLoiNhac(d) {
     var bt = d.batTu || {}, t = d.tamTai || {}, k = d.kimLau || {}, hk = d.huyenKhong || {}, bz = d.batTrach || {}, cd = d.cuuDieu || {};
-    var tien = 'Trả lời bằng tiếng Việt, đơn giản, dễ hiểu cho người mới, có ví dụ cụ thể; nói rõ đây chỉ là quan niệm tham khảo, không phải khoa học hay lời khuyên y tế/tài chính. ';
-    var nen = 'Lá số Bát Tự của tôi: Nhật Chủ ' + d.nhatChu + ' (hành ' + d.nguHanh + '), Dụng Thần ' + d.dungThan + ', Hỷ Thần ' + d.hyThan + '; trụ năm ' + bt.canChiNam + ', tháng ' + bt.canChiThang + ', ngày ' + bt.canChiNgay + ', giờ ' + bt.canChiGio + '. ';
+    var tien = '\n\nQUY TẮC TRẢ LỜI:\n1) Chỉ dùng số liệu đã nêu (đã được tính sẵn); không tự lập lại lá số, không thêm sao hạn hay dữ kiện khác.\n2) Tiếng Việt đơn giản cho người mới, có ví dụ cụ thể.\n3) Trình bày tiêu đề ngắn và gạch đầu dòng, tối đa khoảng 350 từ.\n4) Nói rõ đây là quan niệm tham khảo, không phải khoa học hay lời khuyên y tế, tài chính; không phán định mệnh, không dọa dẫm.';
+    var nen = 'DỮ LIỆU (lá số Bát Tự đã tính sẵn): Nhật Chủ ' + d.nhatChu + ' (hành ' + d.nguHanh + '), Dụng Thần ' + d.dungThan + ', Hỷ Thần ' + d.hyThan + '; trụ năm ' + bt.canChiNam + ', tháng ' + bt.canChiThang + ', ngày ' + bt.canChiNgay + ', giờ ' + bt.canChiGio + '. ';
     return [
       ['🧒', 'Giải thích lá số cho người mới', nen + 'Hãy giải thích từng thuật ngữ (Nhật Chủ, Dụng Thần, Hỷ Thần, ngũ hành) bằng lời đơn giản rồi tóm tắt tính cách của tôi trong 5 ý ngắn. ' + tien],
       ['🎨', 'Màu sắc & thói quen hợp Dụng Thần ' + d.dungThan, nen + 'Gợi ý màu sắc, chất liệu, hướng bàn làm việc và 5 thói quen hằng ngày để bổ sung hành ' + d.dungThan + ' một cách thực tế. ' + tien],
@@ -2413,11 +2396,7 @@
     document.addEventListener('click', function (e) { if (panel && !e.target.closest('.tro-ly-panel') && !e.target.closest('.tro-ly')) dongPanel(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') dongPanel(); });
   }
-  var goc = window.loadAllData;
-  if (typeof goc === 'function') {
-    window.loadAllData = function (data) { goc(data); try { if (data && data.success !== false) { lastData = data; tao(); } } catch (e) { console.error(e); } };
-    loadAllData = window.loadAllData;
-  }
+  sauKhiTai(function (data) { try { if (data && data.success !== false) { lastData = data; tao(); } } catch (e) { console.error(e); } });
 })();
 
 
@@ -2426,8 +2405,6 @@
 (function () {
   // ===== (6) Thông tin phiên bản — điền REVIEW khi có người rà soát thật sự đồng ý được nêu tên =====
   var PHIEN_BAN = '2026.11.1', NGAY_CAP_NHAT = '11/11/2026', REVIEW = '';   // ví dụ: 'Phần phép tính được đối chiếu bởi …, ngày …'
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   function pick(a, seed) { return a[seed % a.length]; }
 
   // ===== (1) Cách tính minh bạch =====
@@ -2490,19 +2467,10 @@
     w.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) apChe(b.getAttribute('data-che'), true); });
     h.appendChild(w); apChe(docChe(), false);
   }
-  function dungChanTrang() {
-    if (document.querySelector('.app-footer')) return;
-    var f = document.createElement('footer'); f.className = 'app-footer no-print';
-    f.innerHTML = '<b>Mệnh Lý Đông Tây</b> • Phiên bản ' + PHIEN_BAN + ' • ' + NGAY_CAP_NHAT + '<br>Kết quả chỉ mang tính tham khảo, không thay thế tư vấn chuyên môn. Dữ liệu bạn nhập chỉ nằm trên thiết bị của bạn.' + (REVIEW ? '<br>' + esc(REVIEW) : '');
-    document.body.appendChild(f);
-  }
   function khoiTao() { dungCongTac(); /* Bỏ footer thứ 2 dư thừa — dùng footer gốc */ }
   if (document.readyState !== 'loading') khoiTao(); else document.addEventListener('DOMContentLoaded', khoiTao);
 
-  var goc = window.loadAllData;
-  if (typeof goc === 'function') {
-    window.loadAllData = function (data) {
-      goc(data);
+  sauKhiTai(function (data) {
       try {
         if (!data || data.success === false) return;
         var tab = document.getElementById('tab-luunien');
@@ -2510,17 +2478,13 @@
         var r = document.getElementById('resultSection'), cu = document.getElementById('cachTinh'); if (cu) cu.remove();
         if (r) r.insertAdjacentHTML('beforeend', theMinhBach(data));
         apChe(docChe(), true);
-      } catch (e) { console.error(e); }
-    };
-    loadAllData = window.loadAllData;
-  }
+      } catch (e) { console.error(e); } });
 })();
 
 
 /* === giai-thich-goc.js === */
 /* giai-thich-goc.js — "Bạn là ai & vì sao": đặc điểm theo Nhật Chủ, bảng đối chiếu 4 trụ, và "nếu chỉ khác 1 dữ liệu"; cùng dòng "Căn cứ" cho từng thẻ nội dung. */
 (function () {
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var H = ['Mộc', 'Hỏa', 'Thổ', 'Kim', 'Thủy'], ICON = { 'Mộc': '🌳', 'Hỏa': '🔥', 'Thổ': '⛰️', 'Kim': '⚔️', 'Thủy': '🌊' };
   var CAN = { 'Giáp': ['Cây đại thụ', 'Thẳng thắn, có chí hướng rõ ràng', 'Thích đi đầu và che chở người khác', 'Khó cúi đầu, đôi khi cứng nhắc'], 'Ất': ['Dây leo, hoa cỏ', 'Mềm mại, khéo thích nghi', 'Giỏi kết nối, biết nhún nhường đúng lúc', 'Dễ bị ảnh hưởng bởi người xung quanh'],
     'Bính': ['Mặt trời', 'Rộng rãi, nhiệt tình', 'Thích soi sáng và giúp đỡ người khác', 'Dễ nóng, muốn mọi việc diễn ra nhanh'], 'Đinh': ['Ngọn đèn, ánh nến', 'Ấm áp, tinh tế', 'Tập trung sâu vào điều mình quan tâm', 'Dễ để tâm và nghĩ nhiều'],
@@ -2597,10 +2561,7 @@
       if (h.tagName === 'H3' && box.classList.contains('dn-card')) { var hd = box.querySelector('.dn-head'); if (hd) hd.insertAdjacentElement('afterend', s); } else box.appendChild(s);
     });
   }
-  var goc = window.loadAllData;
-  if (typeof goc === 'function') {
-    window.loadAllData = function (data) {
-      goc(data);
+  sauKhiTai(function (data) {
       try {
         if (!data || data.success === false) return;
         var tab = document.getElementById('tab-tongquan'); if (!tab) return;
@@ -2609,10 +2570,7 @@
         bar ? bar.insertAdjacentHTML('afterend', html) : tab.insertAdjacentHTML('afterbegin', html);
         var el = document.getElementById('giaiThichGoc'); if (el) { el.classList.add('rv'); setTimeout(function () { el.classList.add('hien'); }, 40); if (window.__danhDauTuNgu) window.__danhDauTuNgu(el); }
         gan(data);
-      } catch (e) { console.error(e); }
-    };
-    loadAllData = window.loadAllData;
-  }
+      } catch (e) { console.error(e); } });
 })();
 
 
@@ -2625,6 +2583,7 @@
   const HANH_CAN = ["Mộc", "Mộc", "Hỏa", "Hỏa", "Thổ", "Thổ", "Kim", "Kim", "Thủy", "Thủy"];
   const HANH_SINH = { "Mộc": "Hỏa", "Hỏa": "Thổ", "Thổ": "Kim", "Kim": "Thủy", "Thủy": "Mộc" };
   const HANH_DUOC_SINH = { "Mộc": "Thủy", "Hỏa": "Mộc", "Thổ": "Hỏa", "Kim": "Thổ", "Thủy": "Kim" };
+  const HANH_KHAC = { "Mộc": "Thổ", "Thổ": "Thủy", "Thủy": "Hỏa", "Hỏa": "Kim", "Kim": "Mộc" };
   const GIO_KHUNG = [
     { chi: "Tý", gio: "23:00–01:00", hanh: "Thủy" },
     { chi: "Sửu", gio: "01:00–03:00", hanh: "Thổ" },
@@ -2681,10 +2640,28 @@
     const gioitinh = g("gioiTinh") || g("gioitinh") || g("inpGioiTinh") || "Nam";
     if (window.globalData && window.globalData.nhapGoc) {
       const n = window.globalData.nhapGoc;
+      const mb = window.globalData.minhBach;
+      let dOut = n.ngay || ngay, mOut = n.thang || thang, yOut = n.nam || nam;
+      let hOut = n.gio != null ? n.gio : gio;
+      let daBu = false;
+      if (mb && mb.ngayDaBu && mb.gioDaBu) {
+        const pD = String(mb.ngayDaBu).split("/");
+        const pH = String(mb.gioDaBu).split(":");
+        if (pD.length === 3 && pH.length >= 1) {
+          const dn = parseInt(pD[0], 10), mn = parseInt(pD[1], 10), yn = parseInt(pD[2], 10);
+          const hn = parseInt(pH[0], 10);
+          if (dn && mn && yn && !isNaN(hn)) {
+            dOut = dn; mOut = mn; yOut = yn; hOut = hn;
+            daBu = true;
+          }
+        }
+      }
       return {
         hoTen: ten || n.hoTen || "Hồ sơ",
-        ngay: n.ngay || ngay, thang: n.thang || thang, nam: n.nam || nam,
-        gio: n.gio != null ? n.gio : gio, gioitinh: n.gioitinh || gioitinh
+        ngay: dOut, thang: mOut, nam: yOut,
+        gio: hOut, gioitinh: n.gioitinh || gioitinh,
+        daBuGioMatTroi: daBu,
+        phutLech: (mb && typeof mb.phutLech === "number") ? mb.phutLech : 0
       };
     }
     if (ngay && thang && nam) return { hoTen: ten || "Hồ sơ", ngay, thang, nam, gio, gioitinh };
@@ -2770,9 +2747,14 @@
       host.innerHTML = '<p class="v2-sub">Nhập ngày giờ sinh và bấm Phân tích ở trên để lập lá số Tử Vi 12 cung.</p>';
       return;
     }
+    /* Cùng ngày giờ đã bù kinh độ như màn hình chính, tránh lệch ngày âm quanh nửa đêm */
+    const bu = window.tinhDuongLich(Object.assign({}, inp, {
+      phut: inp.phut || document.getElementById('phut').value || 0,
+      vitri: inp.vitri || document.getElementById('vitri').value
+    }));
     const ls = window.TuViEngine.lapLaSoTuVi({
-      ngay: inp.ngay, thang: inp.thang, nam: inp.nam,
-      gio: inp.gio, gioitinh: inp.gioitinh, namXem: tuviState.namXem
+      ngay: bu.ngay, thang: bu.thang, nam: bu.nam,
+      gio: bu.gio, gioitinh: inp.gioitinh, namXem: tuviState.namXem
     });
     tuviState.data = ls;
     if (tuviState.selectedChi == null) {
@@ -2796,7 +2778,7 @@
       '<div><strong>' + esc(tb.cucTen) + '</strong> · Mệnh tại ' + esc(tb.menhTai) + ' · Thân tại ' + esc(tb.thanTai) + '</div>' +
       '<div>Năm xem: <strong>' + tb.namXem + ' (' + esc(tb.canChiNamXem) + ')</strong> · ' + tb.tuoiMu + ' tuổi mụ · Tiểu hạn: ' + esc(tb.tieuHanTai) + '</div>' +
       '<div style="font-size:.76rem;opacity:.88">Lưu Tứ Hóa: ' + tb.luuTuHoa.map(x => '<span class="tuvi-badge ln">' + esc(x.hoa.replace("Hóa ", "")) + ': ' + esc(x.sao) + '</span>').join("") + '</div>' +
-      '<div style="font-size:.7rem;opacity:.65">An sao theo Nam phái Việt Nam (tham khảo)</div>' +
+      '<div style="font-size:.72rem;color:#64748b">An sao Nam phái Việt Nam (tham khảo)' + (inp.daBuGioMatTroi ? ' · Đồng bộ giờ mặt trời thực (' + (inp.phutLech >= 0 ? '+' : '') + inp.phutLech + ' phút)' : '') + '</div>' +
     '</div>';
 
     if (tuviState.listMode) {
@@ -2881,7 +2863,22 @@
     '</div>';
   }
 
-  // ---- 3. LỌC NGÀY / GIỜ TỐT THEO NHẬT CHỦ & DỤNG THẦN ----
+  // ---- 3. LỌC NGÀY / GIỜ TỐT THEO NHẬT CHỦ, DỤNG THẦN, LỤC XUNG & GIỜ HOÀNG ĐẠO ----
+  const HANH_CHI = ["Thủy", "Thổ", "Mộc", "Mộc", "Thổ", "Hỏa", "Hỏa", "Thổ", "Kim", "Kim", "Thổ", "Thủy"];
+  // Lục xung Địa Chi: Tý-Ngọ (0-6), Sửu-Mùi (1-7), Dần-Thân (2-8), Mão-Dậu (3-9), Thìn-Tuất (4-10), Tỵ-Hợi (5-11)
+  const LUC_XUNG = { 0: 6, 1: 7, 2: 8, 3: 9, 4: 10, 5: 11, 6: 0, 7: 1, 8: 2, 9: 3, 10: 4, 11: 5 };
+  // 6 Giờ Hoàng Đạo theo Địa Chi ngày (truyền thống: Tý/Ngọ, Sửu/Mùi, Dần/Thân, Mão/Dậu, Thìn/Tuất, Tỵ/Hợi)
+  const GIO_HOANG_DAO = {
+    0: [0, 1, 3, 6, 8, 9],
+    1: [2, 3, 5, 8, 10, 11],
+    2: [0, 1, 4, 5, 7, 10],
+    3: [0, 2, 3, 6, 7, 9],
+    4: [2, 4, 5, 8, 9, 11],
+    5: [1, 4, 6, 7, 10, 11]
+  };
+  const TAM_NUONG = [3, 7, 13, 18, 22, 27];
+  const NGUYET_KY = [5, 14, 23];
+
   function renderNgayTot() {
     const host = document.getElementById("ngayTotContainer");
     if (!host || typeof window.tinhJDNChuan !== "function") return;
@@ -2890,6 +2887,18 @@
     const hyThanRaw = gd && (gd.hyThan || (gd.tongQuan && gd.tongQuan.hyThan)) || "";
     const dungThan = docHanh(dungThanRaw);
     const hyThan = hyThanRaw ? docHanh(hyThanRaw) : HANH_DUOC_SINH[dungThan];
+
+    // Lấy Chi năm sinh để xét Lục xung ngày với tuổi
+    const inp = readInputForm();
+    let chiTuoiIdx = null;
+    if (inp && inp.nam) {
+      let namAL = inp.nam;
+      if (typeof window.sangAmLich === "function" && inp.ngay && inp.thang) {
+        const alTuoi = window.sangAmLich(inp.ngay, inp.thang, inp.nam);
+        if (alTuoi && (alTuoi.year || alTuoi.nam)) namAL = alTuoi.year || alTuoi.nam;
+      }
+      chiTuoiIdx = ((namAL - 4) % 12 + 12) % 12;
+    }
 
     const mucDichList = [
       { key: "all", label: "Tất cả" },
@@ -2900,11 +2909,18 @@
     ];
 
     let html = '<div class="v2-toolbar">' +
-      '<span style="font-size:.84rem">Dụng thần tham chiếu: <strong style="color:#4ade80">' + esc(dungThan) + '</strong> · Hỷ thần: <strong style="color:#38bdf8">' + esc(hyThan) + '</strong></span>' +
+      '<span class="ngaytot-ref">Dụng thần: <strong class="ref-dung">' + esc(dungThan) + '</strong> · Hỷ thần: <strong class="ref-hy">' + esc(hyThan) + '</strong>' +
+      (chiTuoiIdx != null ? ' · Tuổi: <strong>' + CHI[chiTuoiIdx] + '</strong>' : '') + '</span>' +
       [7, 14, 30].map(n => '<button type="button" class="v2-btn' + (ngayRange === n ? ' active' : '') + '" data-range="' + n + '">' + n + ' ngày tới</button>').join("") +
     '</div>' +
     '<div class="v2-toolbar">' +
       mucDichList.map(m => '<button type="button" class="v2-btn' + (ngayMucDich === m.key ? ' active' : '') + '" data-md="' + m.key + '">' + m.label + '</button>').join("") +
+    '</div>' +
+    '<div class="ngaytot-legend" role="note" aria-label="Chú thích màu thẻ ngày">' +
+      '<span class="lg-item"><span class="nt-badge xau">Xấu</span><span class="lg-desc">≤ -1đ · Khắc / Xung / Kỵ</span></span>' +
+      '<span class="lg-item"><span class="nt-badge trung-hoa">Trung hòa</span><span class="lg-desc">0đ · Việc thường</span></span>' +
+      '<span class="lg-item"><span class="nt-badge kha">Tốt</span><span class="lg-desc">1–2đ · Hỗ trợ</span></span>' +
+      '<span class="lg-item"><span class="nt-badge tot-nhat">Rất hợp</span><span class="lg-desc">≥ 3đ · Đắc Dụng thần</span></span>' +
     '</div><div class="ngaytot-grid">';
 
     const today = new Date();
@@ -2913,35 +2929,87 @@
 
     for (let i = 0; i < ngayRange; i++) {
       const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
-      const jdn = window.tinhJDNChuan(d.getDate(), d.getMonth() + 1, d.getFullYear());
+      const dd = d.getDate(), mm = d.getMonth() + 1, yy = d.getFullYear();
+      const jdn = window.tinhJDNChuan(dd, mm, yy);
       const canIdx = ((jdn + 9) % 10 + 10) % 10;
       const chiIdx = ((jdn + 1) % 12 + 12) % 12;
-      const hanhNgay = HANH_CAN[canIdx];
-      let diem = 1;
-      let lyDo = "Ngày trung hòa, thích hợp làm việc quen thuộc.";
-      let cls = "";
-      let tag = "Trung hòa";
+      const hanhCan = HANH_CAN[canIdx];
+      const hanhChi = HANH_CHI[chiIdx];
 
-      if (hanhNgay === dungThan) {
-        diem = 3; cls = "tot-nhat"; tag = "Rất hợp";
-        lyDo = "Thiên can " + CAN[canIdx] + " (" + hanhNgay + ") trùng Dụng thần — thuận lợi cho quyết định quan trọng.";
-      } else if (HANH_SINH[hanhNgay] === dungThan || hanhNgay === hyThan) {
-        diem = 2; cls = "kha"; tag = "Tốt";
-        lyDo = "Hành " + hanhNgay + " tương sinh/hỗ trợ Dụng thần " + dungThan + ".";
+      // Tính điểm tổng hợp (Can ngày + Chi ngày + Lục xung tuổi + Tam Nương / Nguyệt Kỵ)
+      let score = 0;
+      const reasons = [];
+
+      if (hanhCan === dungThan) {
+        score += 2;
+        reasons.push("Can " + CAN[canIdx] + " trùng Dụng thần (+2)");
+      } else if (HANH_SINH[hanhCan] === dungThan || hanhCan === hyThan) {
+        score += 1;
+        reasons.push("Can " + CAN[canIdx] + " sinh/hỗ trợ (+1)");
+      } else if (HANH_KHAC[hanhCan] === dungThan) {
+        score -= 2;
+        reasons.push("Can " + CAN[canIdx] + " khắc Dụng thần (-2)");
       }
 
-      if (ngayMucDich === "hop" && diem < 2) continue;
-      if (ngayMucDich === "khoi-dau" && diem < 3) continue;
-      if (ngayMucDich === "di-xa" && diem < 2) continue;
-      if (ngayMucDich === "nghi-ngoi" && diem > 1) continue;
+      if (hanhChi === dungThan || HANH_SINH[hanhChi] === dungThan) {
+        score += 1;
+        reasons.push("Chi " + CHI[chiIdx] + " (" + hanhChi + ") trợ lực (+1)");
+      } else if (hanhChi === hyThan) {
+        score += 1;
+        reasons.push("Chi " + CHI[chiIdx] + " trùng Hỷ thần (+1)");
+      } else if (HANH_KHAC[hanhChi] === dungThan) {
+        score -= 1;
+        reasons.push("Chi " + CHI[chiIdx] + " (" + hanhChi + ") khắc (-1)");
+      }
 
-      const gioTot = GIO_KHUNG.filter(g => g.hanh === dungThan || g.hanh === hyThan).slice(0, 3);
+      if (chiTuoiIdx != null && LUC_XUNG[chiTuoiIdx] === chiIdx) {
+        score -= 1;
+        reasons.push("Lục xung tuổi " + CHI[chiTuoiIdx] + " (-1)");
+      }
+
+      let amLabel = "";
+      if (typeof window.sangAmLich === "function") {
+        const al = window.sangAmLich(dd, mm, yy);
+        const alDay = al && (al.day || al.ngay);
+        const alMonth = al && (al.month || al.thang);
+        const alLeap = al && (al.isLeap || al.nhuan);
+        if (alDay && alMonth) {
+          amLabel = alDay + "/" + alMonth + (alLeap ? "N" : "") + " ÂL";
+          if (NGUYET_KY.includes(alDay)) {
+            score -= 1;
+            reasons.push("Ngày Nguyệt Kỵ (" + alDay + " ÂL, -1)");
+          } else if (TAM_NUONG.includes(alDay)) {
+            score -= 1;
+            reasons.push("Ngày Tam Nương (" + alDay + " ÂL, -1)");
+          }
+        }
+      }
+
+      let cls = "trung-hoa", tag = "Trung hòa", tier = 1;
+      if (score >= 3) { cls = "tot-nhat"; tag = "Rất hợp"; tier = 3; }
+      else if (score >= 1) { cls = "kha"; tag = "Tốt"; tier = 2; }
+      else if (score <= -1) { cls = "xau"; tag = "Xấu"; tier = 0; }
+
+      if (ngayMucDich === "hop" && tier < 2) continue;
+      if (ngayMucDich === "khoi-dau" && tier < 3) continue;
+      if (ngayMucDich === "di-xa" && tier < 2) continue;
+      if (ngayMucDich === "nghi-ngoi" && tier > 1) continue;
+
+      // Chọn 3 giờ Hoàng Đạo theo Địa Chi ngày, ưu tiên giờ có hành trùng/hỗ trợ Dụng thần & Hỷ thần
+      const hdIndices = GIO_HOANG_DAO[chiIdx % 6] || [0, 1, 3, 6, 8, 9];
+      const hdSorted = hdIndices.map(idx => GIO_KHUNG[idx]).sort((a, b) => {
+        const rank = g => (g.hanh === dungThan ? 3 : (g.hanh === hyThan || HANH_SINH[g.hanh] === dungThan ? 2 : (HANH_KHAC[g.hanh] === dungThan ? 0 : 1)));
+        return rank(b) - rank(a);
+      });
+      const gioTot = hdSorted.slice(0, 3);
+
+      const lyDo = reasons.length ? reasons.join(" · ") : "Năng lượng cân bằng, phù hợp công việc thường nhật.";
       shown++;
       html += '<div class="ngaytot-card ' + cls + '">' +
-        '<div class="ngaytot-head"><strong>' + thuNames[d.getDay()] + ', ' + d.getDate() + '/' + (d.getMonth() + 1) + '</strong><span class="tuvi-badge">' + tag + '</span></div>' +
-        '<div style="font-size:.8rem;opacity:.85;margin-bottom:4px">Ngày <strong>' + CAN[canIdx] + ' ' + CHI[chiIdx] + '</strong> · Hành ' + hanhNgay + '</div>' +
-        '<div style="font-size:.78rem;opacity:.8;margin-bottom:6px">' + esc(lyDo) + '</div>' +
-        '<div>' + gioTot.map(g => '<span class="gio-pill">Giờ ' + g.chi + ' (' + g.gio + ')</span>').join("") + '</div>' +
+        '<div class="ngaytot-head"><strong>' + thuNames[d.getDay()] + ', ' + dd + '/' + mm + '</strong><span class="nt-badge ' + cls + '">' + tag + ' · ' + (score > 0 ? '+' + score : score) + 'đ</span></div>' +
+        '<div class="nt-meta">Ngày <strong>' + CAN[canIdx] + ' ' + CHI[chiIdx] + '</strong>' + (amLabel ? ' · ' + amLabel : '') + ' · ' + hanhCan + '/' + hanhChi + '</div>' +
+        '<div class="nt-desc">' + esc(lyDo) + '</div>' +
+        '<div class="nt-gio-wrap">' + gioTot.map(g => '<span class="gio-pill">Giờ ' + g.chi + ' (' + g.gio + ')</span>').join("") + '</div>' +
       '</div>';
     }
     if (!shown) html += '<p class="v2-sub">Không có ngày khớp bộ lọc này trong ' + ngayRange + ' ngày tới. Hãy mở rộng sang 30 ngày.</p>';

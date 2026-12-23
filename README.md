@@ -16,5 +16,5 @@ Không còn Google Apps Script: mọi phép tính chạy ngay trên trình duy�
 
 ## Cấu trúc
 - index.html  giao diện        - engine.js  toàn bộ phần tính toán (gộp từ các file .gs)
-- style.css   kiểu dáng        - sw.js      chạy offline
+- app.css   kiểu dáng        - sw.js      chạy offline
 - manifest.webmanifest + icons/ + favicon.*  cài lên màn hình chính, logo bát quái
